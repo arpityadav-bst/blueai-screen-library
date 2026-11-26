@@ -96,6 +96,10 @@
 
   <section class="rsec" id="sec-audience" aria-label="Audience" tabindex="-1">
     <!-- audience: three cards of their own, or one Viewer data card (review bar, Viewer data) -->
+    <!-- one bordered box for the viewer data: its head, the three cards, the note -->
+    <div class="aud-box" id="aud-box">
+    <!-- the row's own head: a title on the left, the Platform pill (two or more platforms only) on the right -->
+    <div class="aud-bar" id="aud-bar" hidden><h2 class="rep-h">Viewer data</h2><div id="aud-pf"></div></div>
     <div class="aud-row">
       <section class="card" id="aud-card" hidden></section>
       <section class="card" id="geo-card"></section>
@@ -103,6 +107,7 @@
       <section class="card" id="gender-card"></section>
     </div>
     <div class="aud-foot" id="aud-note" hidden></div>
+    </div>
   </section>
 
   <section class="rsec" id="sec-views" aria-label="Views and spend" tabindex="-1">

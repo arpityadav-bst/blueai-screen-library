@@ -96,6 +96,14 @@
   #geo-card .geo-pct, #age-card .geo-pct, #gender-card .geo-pct { grid-area: 1 / 2; }
   #geo-card .geo-bar, #age-card .geo-bar, #gender-card .geo-bar { grid-area: 2 / 1 / 3 / 3; }
 }
+/* the viewer data in one bordered box: head, cards, note */
+.aud-box { --aud-pad: 16px; }
+.aud-box.is-boxed { padding: var(--aud-pad); border: 1px solid var(--h-edge, var(--line-strong, var(--line))); border-radius: calc(var(--v-r-lg, 16px) + 6px); }
+.aud-box.is-boxed .aud-foot .geo-note { margin-top: 12px; }
+@media (max-width: 700px) { .aud-box { --aud-pad: 12px; } }
+/* the row's head: its title on the left, the Platform pill on the right */
+.aud-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 2.25rem; margin-bottom: 12px; padding: 0 2px; }
+.aud-bar[hidden] { display: none; }
 /* the note, once, under the row: a line, not a box */
 .aud-foot .geo-note { margin-top: 10px; padding: 0 2px; border-radius: 0; background: none; }
 

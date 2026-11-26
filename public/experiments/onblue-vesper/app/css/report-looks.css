@@ -50,6 +50,11 @@
   .aud-row:has(> #aud-card[hidden]):not(:has(> #geo-card[hidden], > #age-card[hidden], > #gender-card[hidden])) {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--side);
   }
+  /* inside the viewer data's border, the side column gives up the padding and
+     the border line, so Viewer gender still starts where Accounting does */
+  .aud-box.is-boxed .aud-row:has(> #aud-card[hidden]):not(:has(> #geo-card[hidden], > #age-card[hidden], > #gender-card[hidden])) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) calc(var(--side) - var(--aud-pad) - 1px);
+  }
 }
 /* The chart card is as tall as Accounting beside it: the head stays at the
    top, the chart sits on the card's bottom edge (like Accounting's foot), and

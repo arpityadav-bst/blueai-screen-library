@@ -287,7 +287,7 @@
      have a Platform pill of their own: All, then one option per platform the
      campaign runs on. The pill is the filters' own select, so a fourth or
      fifth platform is one more option in it, never a new layout. */
-  var pf = { chart: 'all', creators: 'all', top: 'all' };
+  var pf = { chart: 'all', creators: 'all', top: 'all', aud: 'all' };
   function multi() { return C.platforms.length > 1; }
   function pick(list, k) {
     return !k || k === 'all' ? list : list.filter(function (p) { return p.platform === k; });
@@ -316,13 +316,15 @@
   function fansCell(c) { return num(c.subs); }
   /* The Platform pill: the posts list's filter pill, reused by every section
      that narrows to one platform. Only on a campaign with two platforms or
-     more. */
+     more. list: the platforms it offers (the viewer cards offer only those
+     with viewer data); every platform of the campaign when left out. */
   function selPlat(k) { return k === 'all' ? 'All' : PLAT[k].mark + PLAT[k].name; }
-  function platSel(id, k) {
-    if (!multi()) { return ''; }
+  function platSel(id, k, list) {
+    list = list || C.platforms;
+    if (list.length < 2) { return ''; }
     return '<label class="sel' + (k !== 'all' ? ' is-set' : '') + '" data-sel="platform"><span class="sel-k">Platform</span>'
       + '<span class="sel-v">' + selPlat(k) + '</span>'
-      + '<select data-pf="' + id + '" aria-label="Platform">' + ['all'].concat(C.platforms).map(function (q) {
+      + '<select data-pf="' + id + '" aria-label="Platform">' + ['all'].concat(list).map(function (q) {
           return '<option value="' + q + '"' + (q === k ? ' selected' : '') + '>' + (q === 'all' ? 'All' : PLAT[q].name) + '</option>';
         }).join('') + '</select></label>';
   }
@@ -588,9 +590,10 @@
       var best = sc.filter(function (p) { return p.pv > 0; }).sort(function (a, b) { return b.pv - a.pv || b.at - a.at; })[0];
       top.className = 'tiles tiles--hero';
       low.className = 'minis';
-      top.innerHTML = !full ? hero('Views', num(pv), 'gathered ' + spanText())
-          : target ? hero('Views', num(C.views), 'of the ' + num(C.target) + ' views your budget covers', fillBar(C.views / C.target))
-          : hero('Views', num(C.views), seenSub);
+      /* "Total views", not "Views" (Abhisht, 2026-11-26) */
+      top.innerHTML = !full ? hero('Total views', num(pv), 'gathered ' + spanText())
+          : target ? hero('Total views', num(C.views), 'of the ' + num(C.target) + ' views your budget covers', fillBar(C.views / C.target))
+          : hero('Total views', num(C.views), seenSub);
       low.innerHTML =
           mini('Posts', num(nPosts), full ? 'published for this campaign' : 'published ' + spanText())
         + mini('Creators', num(nCreators), full ? acctsSub : 'with views ' + spanText())
@@ -926,16 +929,20 @@
         + '</div>';
     }).join('') + '</div>';
   }
-  /* WHICH PLATFORMS HAVE VIEWER DATA. Geography, age and gender come from
-     YouTube only for now, so on a campaign with other platforms the numbers
-     are YouTube's posts' alone, and the title says so with a "YouTube only"
-     tag (Abhisht 2026-11-16). A campaign with none of these platforms gets
-     no viewer data card at all. A platform whose audience we can read later
-     is one more name in this list. */
-  var AUD_PLATS = ['youtube'];
+  /* WHICH PLATFORMS HAVE VIEWER DATA. Every platform the campaign runs on
+     (Abhisht, 2026-11-26: the note no longer says "YouTube only", and the
+     three cards get a Platform pill of their own, All by default, like the
+     chart's). A platform whose audience we can't read is left out of this
+     list: its posts drop out of the numbers and out of the pill. A campaign
+     with none of these platforms gets no viewer cards at all. */
+  var AUD_PLATS = ['youtube', 'instagram', 'tiktok'];
   function audIn() { return C.platforms.filter(function (k) { return AUD_PLATS.indexOf(k) > -1; }); }
   function audOn() { return audIn().length > 0; }
-  function audPosts() { return scope().filter(function (p) { return AUD_PLATS.indexOf(p.platform) > -1; }); }
+  function audPosts() {
+    return pick(scope().filter(function (p) { return AUD_PLATS.indexOf(p.platform) > -1; }), pf.aud);
+  }
+  /* the viewer cards' Platform pill: only with two or more platforms that have viewer data */
+  function audSel() { return platSel('aud', pf.aud, audIn()); }
   /* "YouTube only" moved off each card's title into the one note line under
      them (Abhisht and Appy, 2026-11-17: the tag on all three crowded them) */
   function audTitle(title) {
@@ -944,9 +951,8 @@
   /* one general line, once: under the three cards' row, or in the one card. No
      count of posts covered, no source named */
   function audienceNote() {
-    var have = audIn(), only = C.platforms.some(function (k) { return have.indexOf(k) < 0; });
-    return '<p class="geo-note">' + IC.info + '<span>' + (only ? 'Viewer data comes from ' + names(have) + ' only, on videos with enough views to report it.'
-      : 'Based on videos with enough views to report audience data.') + '</span></p>';
+    // Abhisht's copy, 2026-11-26, for every campaign
+    return '<p class="geo-note">' + IC.info + '<span>Viewer data comes from videos with enough views to report it.</span></p>';
   }
   /* the three audience cards carry their title only, no hint line under it (Abhisht 2026-11-06) */
   function renderGeo() {
@@ -1020,6 +1026,17 @@
     });
     var g = geoOf(audPosts()), d = demoOf(audPosts());
     var geoHas = geoMode === 'live' && g.covered, demoHas = demoMode === 'live' && d.covered;
+    /* the three cards' head: "Viewer data" and the Platform pill on one line,
+       so the pill reads as the row's filter (Abhisht, 2026-11-26: on its own
+       over the cards it looked separate from them) */
+    var bar = $('#aud-bar'), pill = audSel();
+    if (bar) {
+      bar.hidden = audLayout !== 'three' || !audOn() || !(showGeo || showDemo);
+      $('#aud-pf').innerHTML = bar.hidden ? '' : pill;
+      /* and a border round the head, the cards and the note, so the pill
+         reads as the viewer data's alone (Abhisht, 2026-11-26) */
+      $('#aud-box').classList.toggle('is-boxed', !bar.hidden);
+    }
     var note = $('#aud-note');
     if (note) {
       note.hidden = audLayout !== 'three' || !audOn() || !(geoHas || demoHas);
@@ -1027,7 +1044,7 @@
     }
     card.hidden = audLayout !== 'one' || !(showGeo || showDemo) || !audOn();
     if (card.hidden) { card.innerHTML = ''; return; }
-    var head = audTitle('Viewer data') + '</div>';
+    var head = audTitle('Viewer data') + (pill ? '<div class="card-acts">' + pill + '</div>' : '') + '</div>';
     if (!geoHas && !demoHas) {
       card.innerHTML = head + '<div class="geo-empty">Viewer data shows up once the videos have enough views. This usually takes a few days.</div>';
       return;
@@ -1852,7 +1869,8 @@
     if (pid) {
       if (pid === 'posts') { setState({ platform: s.value }); return; }
       pf[pid] = s.value;
-      if (pid === 'chart') { renderChart(); } else if (pid === 'creators') { renderTopCreators(); } else { renderTopPosts(); }
+      if (pid === 'chart') { renderChart(); } else if (pid === 'creators') { renderTopCreators(); }
+      else if (pid === 'aud') { renderGeo(); renderDemo(); } else { renderTopPosts(); }
       var again = document.querySelector('[data-pf="' + pid + '"]');
       if (again) { again.focus({ preventScroll: true }); }
       return;
