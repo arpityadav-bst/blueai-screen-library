@@ -35,6 +35,7 @@
     is: function (k) { return STEPS[at].key === k; },
     toast: toast,
     editProfile: function () { profile.call(); },
+    flash: function (keys) { profile.flash(keys); },
     // the run's one next step: the app, where the draft campaign starts
     start: function () {
       r.started = 1; api.save(); OB.store('onblue-tour-done', null); OB.store('onblue-app-stage', 'new'); OB.store('onblue-app-new', null); OB.store('onblue-app-running', null);

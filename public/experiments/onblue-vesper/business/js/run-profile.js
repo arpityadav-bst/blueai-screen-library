@@ -159,6 +159,14 @@
       if (first) { first.focus({ preventScroll: window.innerWidth <= 860 }); }
     }
 
-    return { render: render, call: call };
+    // facts changed somewhere else (step 1's card): their rows flash like a fix made here
+    function flash(keys) {
+      keys.forEach(function (k) {
+        var row = facts.querySelector('[data-edit="' + k + '"]'); if (!row) { return; }
+        row.classList.add('is-saved'); window.setTimeout(function () { row.classList.remove('is-saved'); }, 1600);
+      });
+    }
+
+    return { render: render, call: call, flash: flash };
   };
 })();

@@ -97,7 +97,7 @@
       },
       done: function (r) {
         var word = r.brand === 'Your brand' ? 'gaps filled in' : r.brand;
-        return [r.site ? 'Here\'s ' + nm(r) + ', as I read it' : 'Here\'s ' + nm(r) + ', with the gaps filled in', 'Anything off? Fix it in your brand profile ' + side() + '. Every campaign we draft for you starts from it.', word];
+        return [r.site ? 'Here\'s ' + nm(r) + ', as I read it' : 'Here\'s ' + nm(r) + ', with the gaps filled in', 'Anything off? Fix it here, or in your brand profile ' + side() + '. Every campaign we draft for you starts from it.', word];
       },
       // the profile read back in two lines, so the step confirms it without a
       // second copy of the fields (those live in the profile, editable there)
@@ -108,7 +108,7 @@
           '<p class="ob-upnext">Still to come: ' + OB.STEPS.slice(1).map(function (s) { return '<b>' + e(s.label) + '</b>'; }).join(', ') + '</p>';
       },
       bind: function (out, r, api) {
-        out.querySelector('[data-fix]').addEventListener('click', function () { api.editProfile(); });
+        OB.runPitchEdit(out, r, api);   // run-pitch-edit.js: the card itself turns into the fields
       },
       facts: function (r) {
         var b = brandFacts(r);
